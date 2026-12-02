@@ -36,10 +36,10 @@ For local analytics, copy `.env.example` to `.env` and set
 `npm start` also runs that command automatically if you use it. The `.env`
 file is ignored by Git. The generated JavaScript file is tracked so the Pages
 deploy action includes it; local analytics values will appear as a change to
-that file. For GitHub Pages, set repository variables
-with the same names; both deployment workflows generate the config before
-publishing. Use a PostHog **project token** (`phc_...`), never a personal API
-key.
+that file. For GitHub Pages, add both values under **Settings → Secrets and
+variables → Actions → Variables → Repository variables**. The deployment
+workflows read these variables and regenerate the config on each push to
+`develop`. Use a PostHog **project token** (`phc_...`), never a personal API key.
 
 ## Adding and updating new titles
 
