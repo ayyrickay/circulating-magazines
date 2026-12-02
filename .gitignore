@@ -5,3 +5,4 @@ assets/data/rawData
 assets/.DS_Store
 assets/data/titles-to-update-list.json
 .env
+assets/js/posthog-config.generated.js

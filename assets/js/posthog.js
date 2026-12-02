@@ -1,15 +1,7 @@
 const config = window.__POSTHOG_CONFIG__
 const isDevelopment = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
 
-if (!config?.projectToken) {
-  if (isDevelopment) {
-    throw new Error('POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_PROJECT_TOKEN is configured')
-  }
-} else if (!config.host) {
-  if (isDevelopment) {
-    throw new Error('POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_HOST is configured')
-  }
-} else {
+if (config?.projectToken && config.host) {
   !function (t, e) {
     var o, n, p, r
     e.__SV || (window.posthog = e, e._i = [], e.init = function (i, s, a) {
