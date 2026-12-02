@@ -37,6 +37,12 @@ jobs:
           npm ci
           npm test
 
+      - name: Build PostHog config
+        env:
+          POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
+        run: npm run build:config
+
   deploy:
     name: Deploy to gh-pages
     needs: test
@@ -48,6 +54,16 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+
+      - name: Build PostHog config
+        env:
+          POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
+        run: npm run build:config
 
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
