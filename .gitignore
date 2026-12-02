@@ -4,3 +4,4 @@ node_modules
 assets/data/rawData
 assets/.DS_Store
 assets/data/titles-to-update-list.json
+.env

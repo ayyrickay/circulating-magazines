@@ -38,6 +38,34 @@ const appState = {
   }
 }
 
+function captureEvent (event, properties) {
+  window.posthog?.capture(event, properties)
+}
+
+const pendingVisualizationLogs = []
+
+function flushVisualizationLogs () {
+  if (typeof window.posthog?.logger?.info !== 'function') {
+    return
+  }
+
+  pendingVisualizationLogs.splice(0).forEach(({ message, attributes }) => {
+    window.posthog.logger.info(message, attributes)
+  })
+}
+
+const visualizationLogger = {
+  info (message, attributes) {
+    if (typeof window.posthog?.logger?.info === 'function') {
+      window.posthog.logger.info(message, attributes)
+    } else {
+      pendingVisualizationLogs.push({ message, attributes })
+    }
+  }
+}
+
+window.addEventListener('posthog:loaded', flushVisualizationLogs, { once: true })
+
 function generateSelect () {
   let i = 0
 
@@ -99,6 +127,10 @@ titleSelector.value = 'Saturday Evening Post'
 function changeRenderOption(renderOption, title) {
   if (appState[title].circulationClicked) {
     appState[title].usChartRenderOption = renderOption
+    captureEvent('chart_metric_changed', {
+      title_slot: title,
+      metric: renderOption
+    })
     appState[title].usChart.customUpdate()
     dc.redrawAll()
   } else {
@@ -360,6 +392,13 @@ const renderCharts = (data) => {
       const targetNode = e.target.id.split('-').pop()
       const currentTitle = `title${parseInt(targetNode) + 1}`
       appState.titles[targetNode] = e.text.value
+      captureEvent('magazine_title_selected', {
+        title_slot: currentTitle,
+        title_key: e.text.value
+      })
+      visualizationLogger.info('magazine dataset selected', {
+        title_slot: currentTitle
+      })
       if (targetNode > 0) { clearSelect.classList.remove('hide') }
       resetChart(`title${parseInt(targetNode) + 1}`)
 
@@ -471,6 +510,12 @@ const renderCharts = (data) => {
           .on('renderlet.click', chart => {
             chart.selectAll('path').on('click', selected => {
               const selectedState = selected.properties.name
+              if (appState.title1.circulationClicked) {
+                captureEvent('state_selected', {
+                  title_slot: 'title1',
+                  state: selectedState
+                })
+              }
               if(appState.title1.circulationClicked && appState.title1.geoClicked) {
                 chart.filter(null)
                 chart.filter(selectedState)
@@ -479,12 +524,16 @@ const renderCharts = (data) => {
                 appState.title1.geoClicked = true
                 const clearGeoFilterButton = document.getElementById('title1ClearGeoFilterButton')
                 clearGeoFilterButton.classList.remove('hide')
-                clearGeoFilterButton.addEventListener('click', () => {
+                clearGeoFilterButton.onclick = () => {
+                  captureEvent('visualization_filter_cleared', {
+                    filter_type: 'state',
+                    title_slot: 'title1'
+                  })
                   renderGeoData(null, appState.title1, 'title1')
                   chart.filter(null)
                   appState.title1.geoClicked = false
                   clearGeoFilterButton.classList.add('hide')
-                })
+                }
                 chart.filter(selectedState)
                 renderGeoData(selectedState, appState.title1, 'title1', appState.title1.salesByState.all().filter(item => item.key === selectedState)[0])
               }
@@ -552,6 +601,12 @@ const renderCharts = (data) => {
           .on('renderlet.click', chart => {
             chart.selectAll('path').on('click', selected => {
               const selectedState = selected.properties.name
+              if (appState.title2.circulationClicked) {
+                captureEvent('state_selected', {
+                  title_slot: 'title2',
+                  state: selectedState
+                })
+              }
               if(appState.title2.circulationClicked && appState.title2.geoClicked) {
                 chart.filter(null)
                 chart.filter(selectedState)
@@ -560,12 +615,16 @@ const renderCharts = (data) => {
                 appState.title2.geoClicked = true
                 const clearGeoFilterButton = document.getElementById('title2ClearGeoFilterButton')
                 clearGeoFilterButton.classList.remove('hide')
-                clearGeoFilterButton.addEventListener('click', () => {
+                clearGeoFilterButton.onclick = () => {
+                  captureEvent('visualization_filter_cleared', {
+                    filter_type: 'state',
+                    title_slot: 'title2'
+                  })
                   renderGeoData(null, appState.title2, 'title2')
                   chart.filter(null)
                   appState.title2.geoClicked = false
                   clearGeoFilterButton.classList.add('hide')
-                })
+                }
                 chart.filter(selectedState)
                 renderGeoData(selectedState, appState.title2, 'title2', appState.title2.salesByState.all().filter(item => item.key === selectedState)[0])
               }
@@ -617,9 +676,22 @@ const renderCharts = (data) => {
               const currentTitle = selected.data.value.canonical_title === appState.title1.canonical_title ? 'title1' : 'title2'
               appState[currentTitle].circulationClicked = true
               appState[currentTitle].selectedIssueDate = moment.utc(selected.x).valueOf()
+              captureEvent('issue_selected', {
+                title_slot: currentTitle,
+                issue_date: moment.utc(selected.x).format('YYYY-MM-DD')
+              })
+              visualizationLogger.info('magazine issue selected', {
+                title_slot: currentTitle,
+                issue_date: moment.utc(selected.x).format('YYYY-MM-DD')
+              })
               const clearFilterButton = document.getElementById('clearIssueFilterButton')
               clearFilterButton.classList.remove('hide')
-              clearFilterButton.addEventListener('click', composite.unClick)
+              clearFilterButton.onclick = () => {
+                captureEvent('visualization_filter_cleared', {
+                  filter_type: 'issue'
+                })
+                composite.unClick()
+              }
               renderIssueData(selected, currentTitle)
 
               appState[currentTitle].samplePeriodEnd.filter(d => {
@@ -710,6 +782,9 @@ const renderCharts = (data) => {
         })
 
         dc.renderAll()
+        visualizationLogger.info('circulation visualization rendered', {
+          active_title_count: appState.titles.filter(title => title !== 'null').length
+        })
     })
 }
 
