@@ -27,7 +27,7 @@ if (config?.projectToken && config.host) {
     logs: {
       serviceName: 'circulating-magazines-web',
       environment: isDevelopment ? 'development' : 'production',
-      serviceVersion: '1.0.0'
+      serviceVersion: '1.1.0'
     },
     loaded: () => window.dispatchEvent(new Event('posthog:loaded'))
   })
