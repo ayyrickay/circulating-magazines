@@ -16,7 +16,9 @@
   },
   "type": "module",
   "scripts": {
+    "prestart": "node scripts/write-posthog-config.js",
     "start": "npx live-server --port=3000 --open=/",
+    "build:config": "node scripts/write-posthog-config.js",
     "test": "npx mocha",
     "circulation-cleaner": "sh assets/data/scripts/circulation_cleaner.sh",
     "geodata-cleaner": "sh assets/data/scripts/geodata_cleaner.sh",

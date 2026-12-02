@@ -4,14 +4,42 @@ A data visualization that renders magazine circulation data. Powered primarily b
 
 ## Run locally
 
-1. Use Node.js 24 (for `nvm` users):
-   `nvm use`
+1. Use a native Node.js 24 or 25 installation. On Apple silicon, the existing
+   `nvm` Node 24 installation may be Intel-only. `nvm use` puts that executable
+   back on your PATH, so run these commands **after** any `nvm use` command:
+
+   ```sh
+   export PATH="/opt/homebrew/bin:$PATH"
+   node -p "process.arch" # should print arm64
+   ```
+
+   If it does not print `arm64`, check `command -v node` before continuing.
 2. Install dependencies:
    `npm install`
-3. Start a local dev server with auto-reload:
+3. If using PostHog locally, set both values in `.env`, then generate the
+   browser config with `npm run build:config`. Repeat this command whenever
+   `.env` changes.
+4. Start your usual static server, for example:
    `npx live-server --port=3000 --open=/`
-4. Open:
+5. Open:
    `http://localhost:3000/`
+
+## PostHog configuration
+
+The site is static, including on GitHub Pages. The public PostHog project token
+and host are written to `assets/js/posthog-config.js` before serving or
+deploying. PHP and runtime server environment variables are not needed by the
+browser. PostHog stays disabled when both values are absent.
+
+For local analytics, copy `.env.example` to `.env` and set
+`POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST`, then run `npm run build:config`.
+`npm start` also runs that command automatically if you use it. The `.env`
+file is ignored by Git. The generated JavaScript file is tracked so the Pages
+deploy action includes it; local analytics values will appear as a change to
+that file. For GitHub Pages, set repository variables
+with the same names; both deployment workflows generate the config before
+publishing. Use a PostHog **project token** (`phc_...`), never a personal API
+key.
 
 ## Adding and updating new titles
 
